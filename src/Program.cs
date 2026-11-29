@@ -22,6 +22,10 @@ try
 {
     if (!isValidMinimum)
         throw new Exception("Minimum one argument required CLI + CMD, example: depitsmart getCommitInfoSince");
+    foreach (var item in args)
+    {
+        System.Console.WriteLine(item);
+    }
     string command = args[0].ToLower();
     RunnerUtility.ImportCustom();
     RunnerUtility.Configure();

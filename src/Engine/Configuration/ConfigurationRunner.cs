@@ -54,10 +54,14 @@ public static class ConfigurationRunner
                     }
 
                     string projectPath = Path.IsPathFullyQualified(item.Key) ? Path.GetFullPath(item.Key) : Path.GetFullPath(Path.Combine(Environment.CurrentDirectory, item.Key));
+                    projectPath = projectPath.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
+                    System.Console.WriteLine(projectPath);
                     nameMapResolver.Add(projectPath, item.Value);
                 }
                 string customScriptLocation = config.CustomScriptLocation;
                 config.CustomScriptLocation = Path.IsPathFullyQualified(customScriptLocation) ? Path.GetFullPath(customScriptLocation) : Path.GetFullPath(Path.Combine(Environment.CurrentDirectory, customScriptLocation));
+                config.CustomScriptLocation = config.CustomScriptLocation.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
+
                 System.Console.Error.WriteLine($"Using 'deploy_it_smart.json' user defined configuration");
                 _toolConfiguration = config with
                 {

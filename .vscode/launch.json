@@ -17,9 +17,10 @@
                 "--nonLinearMasterFix",
                 "--previewMode",
                 // "--allowUnsafeVersionFromSinceTag",
-                "--sinceTag",
-                "0.5.14"
+                // "--sinceTag",
+                // "0.5.14"
             ],
+            // dotnet ./DeployItSmart.dll GenerateChangeLogRunner "/mnt/c/Users/Administrator/source/repos/LunaticPanel" --output "/mnt/c/Users/Administrator/source/repos/DeployItSmart/.bin" --linkCommits --nonLinearMasterFix --previewMode
             "cwd": "${input:targetRepository}",
             "console": "internalConsole",
             "stopAtEntry": false
