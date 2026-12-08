@@ -4,15 +4,23 @@ on:
   push:
     branches:
       - main
-  workflow_dispatch: # Necessary for the explicit 'act workflow_dispatch' command
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Select target channel'
+        required: true
+        type: choice
+        default: 'preview'
+        options:
+          - preview
+          - release
 
 concurrency:
-  group: deploy-${{ github.sha }}
-  cancel-in-progress: false
-
+  group: deploy-${{ github.sha }}-1
+  cancel-in-progress: true
 
 jobs:
-  ReleasePreview:
+  BuildRelease:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -20,25 +28,25 @@ jobs:
       id-token: write
       contents: read
     if: |
-        !contains(github.event.head_commit.message || github.event.workflow_run.head_commit.message, 'skipci~')
-        &&
-        (
+          github.event_name == 'workflow_dispatch'
+          ||
           contains(github.event.head_commit.message || github.event.workflow_run.head_commit.message, 'release~')
           ||
           contains(github.event.head_commit.message || github.event.workflow_run.head_commit.message, 'preview~')
-        )
     steps:
       - name: Detect target
         id: target
         shell: bash
         run: |
-          MSG="${{ github.event.head_commit.message || github.event.workflow_run.head_commit.message }}"
-          if [[ "$MSG" == *"release~"* ]]; then
-            echo "Release"
-            echo "channel=release" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            echo "channel=${{ inputs.channel }}" >> "$GITHUB_OUTPUT"
           else
-            echo "Preview"
-            echo "channel=preview" >> "$GITHUB_OUTPUT"
+            MSG="${{ github.event.head_commit.message || github.event.workflow_run.head_commit.message }}"
+            if [[ "$MSG" == *"release~"* ]]; then
+              echo "channel=release" >> "$GITHUB_OUTPUT"
+            else
+              echo "channel=preview" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
       - name: Checkout Code
